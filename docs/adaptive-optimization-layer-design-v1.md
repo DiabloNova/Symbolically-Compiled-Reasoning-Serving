@@ -2,9 +2,9 @@
 
 **Status:** Proposed architecture; design only  
 **Date:** 2026-12-24  
-**Target repository:** \`DiabloNova/Symbolically-Compiled-Reasoning-Serving\`  
-**Design branch base:** \`main\` at \`786c1bafe3ed5ec8bdd54adf80756e15e9393aba\`  
-**Related implementation work:** PR [#10](https://github.com/DiabloNova/Symbolically-Compiled-Reasoning-Serving/pull/10), currently open and not merged into \`main\` at the time this design was prepared.
+**Target repository:** `DiabloNova/Symbolically-Compiled-Reasoning-Serving`  
+**Design branch base:** `main` at `786c1bafe3ed5ec8bdd54adf80756e15e9393aba`  
+**Related implementation work:** PR [#10](https://github.com/DiabloNova/Symbolically-Compiled-Reasoning-Serving/pull/10), currently open and not merged into `main` at the time this design was prepared.
 
 ---
 
@@ -26,10 +26,10 @@ The first deliverable should therefore be a reviewable design and contract set. 
 
 The design is constrained by the repository as inspected on 2026-12-24:
 
-- \`main\` contains research artifacts, a cross-domain gate reference model, telemetry schema/validator, benchmark data and plans, and the scientific claim/evidence ledger.
+- `main` contains research artifacts, a cross-domain gate reference model, telemetry schema/validator, benchmark data and plans, and the scientific claim/evidence ledger.
 - The main-branch documentation states that the reference gate tests are conformance tests, not an end-to-end false-transfer rate.
 - The main-branch telemetry contract separates logical interrupts, transport attempts, confirmed provider generations, returned tokens, billed tokens, and full-Oracle fallback. Unknown or unavailable evidence must not be coerced to zero.
-- The preregistered benchmark plan in \`results/public-benchmarks/experiment-plan.v1.json\` still marks its original three prediction conditions as not executed on main.
+- The preregistered benchmark plan in `results/public-benchmarks/experiment-plan.v1.json` still marks its original three prediction conditions as not executed on main.
 - PR #10 adds a reference runtime and an extended five-arm experiment to a branch, but the PR is open and unmerged. Its own description says the live pilot is exploratory, semantic preservation is unmeasured, and its graph is a fixed reference gate graph rather than a general-purpose reasoning compiler.
 
 These distinctions govern every status statement in this document:
@@ -151,7 +151,7 @@ The retriever returns a bounded candidate set with scores and provenance. The ca
 
 Each candidate should expose, at minimum:
 
-- stable \`candidate_id\` and immutable \`source_id\`;
+- stable `candidate_id` and immutable `source_id`;
 - source content hash and source revision;
 - source location/span sufficient to recover the original evidence;
 - declared domain/task scope and the version of the taxonomy that assigned it;
@@ -164,7 +164,7 @@ Do not place raw secrets, full prompts, or unnecessary personal data in retrieva
 
 ### 5.3 Retrieval acceptance boundary
 
-Retrieval ranking must never directly set \`accepted=true\`. The deterministic gate must independently validate:
+Retrieval ranking must never directly set `accepted=true`. The deterministic gate must independently validate:
 
 - request and candidate domain identity;
 - taxonomy/canonicalization version and collision status;
@@ -193,7 +193,7 @@ A high Recall@K is not a safety guarantee. A high semantic score is not proof of
 
 ### 6.1 Preserve the task-relative model
 
-The existing research specification defines decision-semantic preservation relative to a declared query \`Q\`, source context \`D\`, authoritative target outcome \`Y\`, and capsule \`K\`. It defines:
+The existing research specification defines decision-semantic preservation relative to a declared query `Q`, source context `D`, authoritative target outcome `Y`, and capsule `K`. It defines:
 
 ~~~math
 \Delta_{DS} = I(Y;D \mid Q,K)
@@ -207,10 +207,10 @@ The proposed extractor must preserve the information needed for declared decisio
 
 The PR #10 prototype uses four payload groups:
 
-- \`decision_relevant_facts\`
-- \`conditions_or_qualifiers\`
-- \`exceptions_or_contraindications\`
-- \`ambiguities_or_unknowns\`
+- `decision_relevant_facts`
+- `conditions_or_qualifiers`
+- `exceptions_or_contraindications`
+- `ambiguities_or_unknowns`
 
 Retain these concepts. For a future schema version, extend each extracted item with provenance and validation metadata rather than replacing the existing meanings. A proposed item envelope is:
 
@@ -310,18 +310,18 @@ The policy selects one of three primary execution actions after hard validation:
 
 | Action | Meaning | Permitted only when |
 |---|---|---|
-| \`LOCAL\` | Execute with validated capsule and compiled artifact, without an additional remote reasoning call | All hard gates pass; evidence is sufficient for the declared task; no unresolved decision-critical ambiguity |
-| \`ANCHOR\` | Make a bounded, targeted Anchor request to resolve a localized uncertainty | Hard gates pass; the uncertainty is explicit, bounded, and answerable from permitted evidence; Anchor output can be independently checked |
-| \`FULL_ORACLE\` | Use the full-context Oracle path | Capsule/graph unavailable or invalid, uncertainty is broad or decision-critical, Anchor is ineligible/fails, or risk is above the calibrated acceptance region |
+| `LOCAL` | Execute with validated capsule and compiled artifact, without an additional remote reasoning call | All hard gates pass; evidence is sufficient for the declared task; no unresolved decision-critical ambiguity |
+| `ANCHOR` | Make a bounded, targeted Anchor request to resolve a localized uncertainty | Hard gates pass; the uncertainty is explicit, bounded, and answerable from permitted evidence; Anchor output can be independently checked |
+| `FULL_ORACLE` | Use the full-context Oracle path | Capsule/graph unavailable or invalid, uncertainty is broad or decision-critical, Anchor is ineligible/fails, or risk is above the calibrated acceptance region |
 
-A separate terminal outcome, \`ABSTAIN_OR_SAFE_ERROR\`, may be required for tasks where a full-context fallback is unavailable or not permitted. It is not a successful fast path.
+A separate terminal outcome, `ABSTAIN_OR_SAFE_ERROR`, may be required for tasks where a full-context fallback is unavailable or not permitted. It is not a successful fast path.
 
 ### 8.2 Hard gates precede scoring
 
 The routing order is mandatory:
 
 1. Validate identity, scope, contract versions, provenance, freshness, preconditions, exceptions, and access policy.
-2. If any required check fails or is unknown, disallow \`LOCAL\` and \`ANCHOR\`; route to the permitted full-context fallback or safe abstention.
+2. If any required check fails or is unknown, disallow `LOCAL` and `ANCHOR`; route to the permitted full-context fallback or safe abstention.
 3. Only after all hard gates pass, compute routing features and evaluate the policy.
 4. Validate Anchor output against the original evidence and task contract before using it.
 5. If Anchor fails, times out with unknown outcome, conflicts with evidence, or does not resolve the declared uncertainty, use full-context fallback or safe abstention.
@@ -434,7 +434,7 @@ Hessian-free optimization is not indicated: this design tunes a constrained rout
 
 ## 10. Telemetry and observability contract
 
-Extend, do not redefine, the existing contract in \`telemetry/telemetry-schema.json\` and \`docs/section-8-4-telemetry.md\`.
+Extend, do not redefine, the existing contract in `telemetry/telemetry-schema.json` and `docs/section-8-4-telemetry.md`.
 
 Add versioned fields/events only when a runtime implementation needs them. Candidate event families include:
 
@@ -627,7 +627,7 @@ The following require repository/runtime owner decisions or empirical evidence:
 4. Whether capsule provenance uses source spans, structured source IDs, signed attestations, or a combination.
 5. Which task families require human adjudication and what target outcome schema represents their decisions.
 6. Which provider/model roles are available for extraction, Anchor, and full Oracle, and what billing evidence can be obtained.
-7. Which quality degradation \`delta\` and unsafe-acceptance tolerance \`epsilon\` are acceptable for each task class.
+7. Which quality degradation `delta` and unsafe-acceptance tolerance `epsilon` are acceptable for each task class.
 8. Whether the system should abstain or fall back when full Oracle is unavailable.
 9. What deployment boundary, privacy regime, retention period, and rollback mechanism apply.
 
@@ -635,12 +635,12 @@ No default values are assigned to these decisions in v1 because doing so would t
 
 ## 16. References within this repository
 
-- \`docs/section-5-cross-domain-safety.md\` — conditional fail-closed transfer contract and validation boundaries.
-- \`docs/section-8-4-telemetry.md\` and \`telemetry/telemetry-schema.json\` — event/counter semantics and evidence handling.
-- \`docs/research-validation-ledger.md\` — claim/evidence status and unresolved measurement requirements.
-- \`docs/decision-semantics-preservation.md\` — task-relative conditional decision-information loss and its limits.
-- \`docs/semantic-preservation-evaluation-protocol-v1.md\` — blinded evaluation protocol, available on the PR #10 branch.
-- \`results/public-benchmarks/experiment-plan.v1.json\` — main-branch preregistration and execution status.
+- `docs/section-5-cross-domain-safety.md` — conditional fail-closed transfer contract and validation boundaries.
+- `docs/section-8-4-telemetry.md` and `telemetry/telemetry-schema.json` — event/counter semantics and evidence handling.
+- `docs/research-validation-ledger.md` — claim/evidence status and unresolved measurement requirements.
+- `docs/decision-semantics-preservation.md` — task-relative conditional decision-information loss and its limits.
+- `docs/semantic-preservation-evaluation-protocol-v1.md` — blinded evaluation protocol, available on the PR #10 branch.
+- `results/public-benchmarks/experiment-plan.v1.json` — main-branch preregistration and execution status.
 - [PR #10](https://github.com/DiabloNova/Symbolically-Compiled-Reasoning-Serving/pull/10) — unmerged reference-runtime/benchmark prototype; not production evidence.
 
 ---
